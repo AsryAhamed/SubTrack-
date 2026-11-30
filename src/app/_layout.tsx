@@ -1,18 +1,31 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { SplashScreen } from 'expo-router';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { RootNavigator } from '@/navigation/RootNavigator';
+import { AppDataProvider, useAppData } from '@/providers/AppDataProvider';
+import { configureNotifications } from '@/services/notifications';
+import { ThemeProvider } from '@/theme/ThemeProvider';
 
+export { AppErrorBoundary as ErrorBoundary } from '@/components/AppStatus';
+
+export const unstable_settings = { anchor: '(tabs)' };
+
+// Keep the splash up until saved data has loaded.
 SplashScreen.preventAutoHideAsync();
+configureNotifications();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+function ThemedApp() {
+  const { settings } = useAppData();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider preference={settings.theme}>
+      <RootNavigator />
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AppDataProvider>
+      <ThemedApp />
+    </AppDataProvider>
   );
 }
